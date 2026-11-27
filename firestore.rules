@@ -1,0 +1,286 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'buat.ini2111@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedOwner() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHttpsUrl(val) {
+      return val is string &&
+        val.size() >= 10 &&
+        val.size() <= 600 &&
+        val.matches('^https://.+');
+    }
+
+    function isValidOptionalDriveId(val) {
+      return val is string &&
+        val.size() <= 128 &&
+        val.matches('^[a-zA-Z0-9_\\-]*$');
+    }
+
+    function isValidRepairCategory(cat) {
+      return cat is string &&
+        cat in ['mesin-bubut', 'kolter-silinder', 'las-plasma', 'bor-duduk'];
+    }
+
+    function isValidMachinesList(listVal) {
+      return listVal is list &&
+        listVal.size() >= 1 &&
+        listVal.size() <= 5 &&
+        listVal[0] is string &&
+        listVal.hasOnly([
+          'mesin-bubut',
+          'las-listrik',
+          'kolter-silinder',
+          'bor-duduk',
+          'plasma-cutter'
+        ]);
+    }
+
+    function isValidRepairCase(data) {
+      return data.keys().hasAll([
+          'title',
+          'category',
+          'categoryLabel',
+          'machinesUsed',
+          'beforeImageUrl',
+          'afterImageUrl',
+          'beforeDriveFileId',
+          'afterDriveFileId',
+          'beforeCondition',
+          'afterResult',
+          'toleranceAchieved',
+          'turnaroundTime',
+          'completedDate',
+          'isPublished',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'category',
+          'categoryLabel',
+          'machinesUsed',
+          'beforeImageUrl',
+          'afterImageUrl',
+          'beforeDriveFileId',
+          'afterDriveFileId',
+          'beforeCondition',
+          'afterResult',
+          'toleranceAchieved',
+          'turnaroundTime',
+          'completedDate',
+          'isPublished',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        isValidRepairCategory(data.category) &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 60 &&
+        isValidMachinesList(data.machinesUsed) &&
+        isValidHttpsUrl(data.beforeImageUrl) &&
+        isValidHttpsUrl(data.afterImageUrl) &&
+        isValidOptionalDriveId(data.beforeDriveFileId) &&
+        isValidOptionalDriveId(data.afterDriveFileId) &&
+        data.beforeCondition is string && data.beforeCondition.size() >= 5 && data.beforeCondition.size() <= 500 &&
+        data.afterResult is string && data.afterResult.size() >= 5 && data.afterResult.size() <= 500 &&
+        data.toleranceAchieved is string && data.toleranceAchieved.size() >= 2 && data.toleranceAchieved.size() <= 40 &&
+        data.turnaroundTime is string && data.turnaroundTime.size() >= 2 && data.turnaroundTime.size() <= 40 &&
+        data.completedDate is string && data.completedDate.size() >= 2 && data.completedDate.size() <= 40 &&
+        data.isPublished is bool &&
+        isValidId(data.authorUid) &&
+        data.authorUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkshopSettings(data) {
+      return data.keys().hasAll([
+          'name',
+          'whatsappNumber',
+          'whatsappDisplay',
+          'address',
+          'landmark',
+          'hoursWeekday',
+          'hoursWeekend',
+          'lat',
+          'lng',
+          'updatedByUid',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'whatsappNumber',
+          'whatsappDisplay',
+          'address',
+          'landmark',
+          'hoursWeekday',
+          'hoursWeekend',
+          'lat',
+          'lng',
+          'updatedByUid',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 9 && data.whatsappNumber.size() <= 20 &&
+        data.whatsappNumber.matches('^[0-9]+$') &&
+        data.whatsappDisplay is string && data.whatsappDisplay.size() >= 9 && data.whatsappDisplay.size() <= 30 &&
+        data.address is string && data.address.size() >= 5 && data.address.size() <= 300 &&
+        data.landmark is string && data.landmark.size() <= 250 &&
+        data.hoursWeekday is string && data.hoursWeekday.size() >= 3 && data.hoursWeekday.size() <= 120 &&
+        data.hoursWeekend is string && data.hoursWeekend.size() <= 120 &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['role', 'addedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['role', 'addedByUid', 'createdAt']) &&
+        data.role is string && data.role == 'admin' &&
+        isValidId(data.addedByUid) &&
+        data.addedByUid == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection 1: Public Before & After Repair Showcase (Admin-managed)
+    match /repairCases/{caseId} {
+      allow get: if isValidId(caseId) && (
+        existing().isPublished == true ||
+        isAdmin()
+      );
+
+      // Zero get()/exists() in allow list to prevent O(n) read amplification
+      allow list: if existing().isPublished == true || isVerifiedOwner();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(caseId) &&
+        isValidRepairCase(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(caseId) &&
+        isValidRepairCase(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'categoryLabel',
+          'machinesUsed',
+          'beforeImageUrl',
+          'afterImageUrl',
+          'beforeDriveFileId',
+          'afterDriveFileId',
+          'beforeCondition',
+          'afterResult',
+          'toleranceAchieved',
+          'turnaroundTime',
+          'completedDate',
+          'isPublished',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(caseId) &&
+        isAdmin();
+    }
+
+    // Collection 2: Workshop Public Profile Settings (Admin-managed)
+    match /workshopSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'profile';
+
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'profile' &&
+        isValidWorkshopSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'profile' &&
+        isValidWorkshopSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'whatsappNumber',
+          'whatsappDisplay',
+          'address',
+          'landmark',
+          'hoursWeekday',
+          'hoursWeekend',
+          'lat',
+          'lng',
+          'updatedByUid',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if false;
+    }
+
+    // Collection 3: Approved Admin UIDs (Owner-managed only)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        isVerifiedOwner() ||
+        (isVerifiedUser() && request.auth.uid == adminUid)
+      );
+
+      allow create: if isVerifiedOwner() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedOwner() && isValidId(adminUid);
+    }
+  }
+}

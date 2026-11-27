@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "RepairCaseDoc": {
+      "title": "RepairCaseDoc",
+      "description": "Dokumentasi pekerjaan perbaikan sebelum dan sesudah yang dipublikasikan oleh admin Bengkel Garahan Jati.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Judul pekerjaan perbaikan komponen."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["mesin-bubut", "kolter-silinder", "las-plasma", "bor-duduk"],
+          "description": "Kategori utama filter galeri."
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Label ringkas kategori pengerjaan."
+        },
+        "machinesUsed": {
+          "type": "array",
+          "description": "Daftar ID mesin bengkel yang digunakan (1-5 item)."
+        },
+        "beforeImageUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "pattern": "^https://.+",
+          "description": "URL publik HTTPS untuk foto sebelum perbaikan."
+        },
+        "afterImageUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "pattern": "^https://.+",
+          "description": "URL publik HTTPS untuk foto sesudah perbaikan."
+        },
+        "beforeDriveFileId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "ID file Google Drive opsional untuk foto sebelum."
+        },
+        "afterDriveFileId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "ID file Google Drive opsional untuk foto sesudah."
+        },
+        "beforeCondition": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Deskripsi kondisi awal komponen sebelum diperbaiki."
+        },
+        "afterResult": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Deskripsi hasil akhir setelah pengerjaan."
+        },
+        "toleranceAchieved": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Toleransi presisi atau standar ukuran yang dicapai."
+        },
+        "turnaroundTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Lama pengerjaan."
+        },
+        "completedDate": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Bulan dan tahun penyelesaian pekerjaan."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Menentukan apakah dokumentasi ditampilkan ke publik."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID Firebase Auth admin yang mengunggah dokumen."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat dokumen dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat dokumen terakhir diubah."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "categoryLabel",
+        "machinesUsed",
+        "beforeImageUrl",
+        "afterImageUrl",
+        "beforeDriveFileId",
+        "afterDriveFileId",
+        "beforeCondition",
+        "afterResult",
+        "toleranceAchieved",
+        "turnaroundTime",
+        "completedDate",
+        "isPublished",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkshopSettingsDoc": {
+      "title": "WorkshopSettingsDoc",
+      "description": "Profil publik bengkel (alamat, patokan, koordinat Google Maps, nomor WhatsApp, jam buka) yang hanya dapat diubah oleh admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "whatsappDisplay": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 30
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "landmark": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "hoursWeekday": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "hoursWeekend": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "whatsappNumber",
+        "whatsappDisplay",
+        "address",
+        "landmark",
+        "hoursWeekday",
+        "hoursWeekend",
+        "lat",
+        "lng",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Daftar UID admin tambahan yang disetujui oleh pemilik bengkel.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "addedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/repairCases/{caseId}": {
+      "schema": { "$ref": "#/entities/RepairCaseDoc" },
+      "description": "Koleksi galeri dokumentasi sebelum dan sesudah perbaikan bengkel."
+    },
+    "/workshopSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkshopSettingsDoc" },
+      "description": "Pengaturan profil publik bengkel (alamat, GPS Google Maps, WhatsApp)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Daftar admin terdaftar yang berhak mengelola galeri dan profil bengkel."
+    }
+  }
+}

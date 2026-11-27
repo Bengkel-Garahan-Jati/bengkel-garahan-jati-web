@@ -1,0 +1,6 @@
+{
+  "name": "Bengkel Garahan Jati",
+  "description": "Bengkel reparasi presisi segala macam alat teknik dan mesin dengan mesin bubut, las listrik, kolter silinder, bor duduk, dan plasma cutter. Dilengkapi bukti perbaikan sebelum & sesudah, arsip Google Drive, pemesanan WhatsApp, dan navigasi Google Maps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
